@@ -1,5 +1,7 @@
 // الإعدادات، النسخ الاحتياطي، الإقفال السنوي، الأرشيف.
-import { h, clear } from '../dom.js';
+import { h, clear, rawText } from '../dom.js';
+import { nameKeyReport, validNameKey } from '../../core/names.js';
+import { hasNameKey, nameMode, toggleNameMode } from '../names.js';
 import { ctx, F } from '../ctx.js';
 import { row, list, empty, sectionTitle, kv, badge, field, textInput, moneyInput, intInput, selectInput, toast, confirmDialog, openSheet, errorBox, saveFile, table, stat, monthOptions } from '../components.js';
 import { ui } from '../widgets.js';
@@ -28,6 +30,68 @@ const set = async (key, value, msg = 'تم الحفظ') => {
     return false;
   }
 };
+
+// ---------- مفتاح الأسماء (عرض فقط: لا يغيّر أي حركة أو رقم) ----------
+const rawKv = (k, v, cls = '') => h('div', { class: 'kv' }, h('span', { class: 'k' }, rawText(k)), h('span', { class: `v ${cls}` }, rawText(v)));
+function namesCard() {
+  const key = S().settings.nameKey;
+  const n = key ? Object.keys(key).length : 0;
+  const file = h('input', { type: 'file', accept: '.json,application/json', style: { display: 'none' } });
+  file.addEventListener('change', async () => {
+    const f = file.files[0];
+    file.value = '';
+    if (!f) return;
+    try {
+      const v = JSON.parse(await f.text());
+      const k = v && v.format === 'nameKey' ? v.key : v;
+      if (!validNameKey(k)) throw new Error('الملف ليس مفتاح أسماء صالحاً (كود ← اسم)');
+      const rep = nameKeyReport(ctx.store.events, k);
+      const ok = await confirmDialog({ title: 'مفتاح الأسماء', message: `مفتاح فيه ${F.num(Object.keys(k).length)} كود. في بياناتك: ${F.num(rep.matched.length)} كود له اسم، ${F.num(rep.missing.length)} بلا اسم. حفظه يستبدل المفتاح الحالي (عرض فقط، لا يغيّر أي رقم).`, okText: 'حفظ المفتاح' });
+      if (ok) await set('nameKey', k, 'تم حفظ مفتاح الأسماء');
+    } catch (e) {
+      toast(e.message, 'bad');
+    }
+  });
+  const removeKey = async () => {
+    if (await confirmDialog({ title: 'حذف مفتاح الأسماء؟', message: 'ستظهر الأكواد فقط. البيانات والأرقام لا تتأثر.', okText: 'حذف المفتاح', danger: true })) await set('nameKey', null, 'حُذف مفتاح الأسماء');
+  };
+  return h(
+    'div',
+    { class: 'card' },
+    kv('مفتاح الأسماء', n ? `${F.num(n)} كود` : 'غير موجود', '', { secret: false }),
+    hasNameKey() ? kv('العرض الحالي', nameMode() === 'name' ? 'بالأسماء' : 'بالأكواد', '', { secret: false }) : null,
+    h('p', { class: 'muted small', text: 'المفتاح يربط كل كود (F أسرة، S مشترك، P شخص، L مكان) باسمه. العرض فقط يتغير — الحركات والأرصدة كما هي. زر «اسم/كود» أعلى الشاشة يبدّل بينهما.' }),
+    h(
+      'div',
+      { class: 'btn-row' },
+      hasNameKey() ? h('button', { class: 'btn small', text: nameMode() === 'name' ? 'عرض الأكواد' : 'عرض الأسماء', onclick: () => toggleNameMode() }) : null,
+      hasNameKey() ? h('button', { class: 'btn small', id: 'name-report', text: 'تقرير المطابقة', onclick: () => nameReportSheet() }) : null,
+      h('button', { class: 'btn small', text: n ? 'استبدال المفتاح' : 'استيراد مفتاح', onclick: () => file.click() }),
+      n ? h('button', { class: 'btn small danger', text: 'حذف المفتاح', onclick: removeKey }) : null,
+      file,
+    ),
+  );
+}
+
+function nameReportSheet() {
+  const key = S().settings.nameKey || {};
+  const rep = nameKeyReport(ctx.store.events, key);
+  openSheet('تقرير مطابقة الأسماء', (body) => {
+    body.append(
+      h(
+        'div',
+        { class: 'card' },
+        kv('أكواد في بياناتك لها اسم', F.num(rep.matched.length), rep.missing.length ? '' : 'good', { secret: false }),
+        kv('أكواد في بياناتك بلا اسم', F.num(rep.missing.length), rep.missing.length ? 'bad' : '', { secret: false }),
+        kv('أكواد في المفتاح لم تظهر في البيانات', F.num(rep.unused.length), '', { secret: false }),
+        h('p', { class: 'muted small', text: 'المطابقة على نص السجل كله: الأسماء، الملاحظات، الدافعون، الصناديق والقوائم.' }),
+      ),
+    );
+    if (rep.missing.length) body.append(sectionTitle('بلا اسم'), h('div', { class: 'card' }, rep.missing.map((m) => rawKv(m.code, `${m.count} مرة`, 'bad'))));
+    body.append(sectionTitle('الكود ← الاسم'), h('div', { class: 'card', id: 'name-report-list' }, rep.matched.map((m) => rawKv(m.code, m.name))));
+    if (rep.unused.length) body.append(sectionTitle('في المفتاح فقط'), h('div', { class: 'card' }, rep.unused.map((c) => rawKv(c, key[c]))));
+  });
+}
 
 // ---------- الإعدادات ----------
 export function settingsScreen() {
@@ -123,6 +187,9 @@ export function settingsScreen() {
       h('div', { class: 'btn-row', style: { marginTop: '10px' } }, h('button', { class: 'btn small', text: 'تغيير قيمة النقطة', onclick: pointValueForm }), h('button', { class: 'btn small', text: 'تعديل جدول النقاط', onclick: criteriaForm })),
     ),
   );
+
+  body.append(sectionTitle('الأسماء والأكواد'));
+  body.append(namesCard());
 
   // القفل
   const pin = ctx.store.meta.pin;

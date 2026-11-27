@@ -2,6 +2,7 @@
 // إعداد على الجهاز فقط (meta.privacy) — لا يدخل سجل الأحداث ولا النسخ الاحتياطية، ولا يغيّر أي حساب.
 // القاعدة: إعداد البند يغلب إعداد مجموعته، وإعداد المجموعة يغلب الإعداد العام.
 import { ctx } from './ctx.js';
+import { nm } from './names.js';
 
 export const PRIVACY_GROUPS = Object.freeze({
   home: 'أرقام الرئيسية',
@@ -72,4 +73,4 @@ export const privacyKey = (group, label) => `${group}|${String(label).trim()}`;
 // نص يُخفى إن كان بنده مخفياً.
 export const maskIf = (hidden, text) => (hidden ? MASK : text);
 // إخفاء الأرقام داخل نص وصفي (مثل «أصول 5,000»).
-export const maskDigits = (text) => String(text).replace(/[\d٠-٩][\d٠-٩.,٬٫]*/g, '••');
+export const maskDigits = (text) => String(nm(String(text))).replace(/[\d٠-٩][\d٠-٩.,٬٫]*/g, '••');

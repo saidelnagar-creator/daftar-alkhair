@@ -5,6 +5,7 @@ import { LISTS, acctFund, acctSub, activeClosing, closedThrough, currentFiscalYe
 import { isMultiple } from './money.js';
 import { computeLedger } from './ledger.js';
 import { check, isDate, isMonth, yearOf } from './util.js';
+import { validNameKey } from './names.js';
 
 const isInt = (x) => Number.isSafeInteger(x);
 const isPos = (x) => isInt(x) && x > 0;
@@ -238,6 +239,7 @@ const SETTING_CHECKS = {
     Array.isArray(v.flags) &&
     [...v.needLevels, ...v.flags].every((x) => nonEmpty(x.id) && nonEmpty(x.name) && isInt(x.points)),
   pointValue: (v) => Array.isArray(v) && v.length > 0 && v.every((x) => isMonth(x.from) && isNonNeg(x.value)),
+  nameKey: (v) => v === null || validNameKey(v),
   rollups: (v) => Array.isArray(v) && v.every((x) => x && nonEmpty(x.id) && nonEmpty(x.name) && Array.isArray(x.funds) && x.funds.every(isStr)) && new Set(v.map((x) => x.id)).size === v.length,
 };
 

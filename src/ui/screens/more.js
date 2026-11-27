@@ -11,6 +11,7 @@ import { describeMovement, searchMovements, payerName } from '../../core/reports
 import { ASSET_KINDS, MOVEMENT_KINDS } from '../../config/defaults.js';
 import { receiptForm, distributionForm, purchaseForm, inkindReceiptForm, assetTradeForm, assetInForm, assetIncomeForm, priceForm, adjustmentForm, voidMovementFlow, editMovementFlow } from '../forms-movements.js';
 import { listItemForm, dueDecisionForm, LIST_INFO } from '../forms-entities.js';
+import { nm } from '../names.js';
 
 export function moreScreen() {
   const link = (title, subtitle, path) => row({ title, subtitle, onclick: () => ctx.nav(path) });
@@ -401,7 +402,7 @@ function receiptText(S, mv, d) {
 }
 
 async function shareReceipt(S, mv, d) {
-  const text = receiptText(S, mv, d);
+  const text = nm(receiptText(S, mv, d));
   try {
     if (navigator.share) await navigator.share({ text });
     else {

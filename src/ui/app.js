@@ -18,6 +18,7 @@ import { udhiyaListScreen, udhiyaScreen } from './screens/udhiya.js';
 import { printScreen } from './screens/reports.js';
 import { PRIVACY_GROUPS, anyHidden, isCustomizing, isHidden, privacyState, setAllPrivacy, setCustomizing, toggleAllPrivacy, toggleGroupPrivacy } from './privacy.js';
 import { chips } from './components.js';
+import { hasNameKey, installNameFilter, nameMode, toggleNameMode } from './names.js';
 
 const ROUTES = [
   [/^\/?$/, homeScreen, 'home'],
@@ -137,6 +138,8 @@ function render() {
     { class: 'topbar' },
     screen.root ? null : h('button', { class: 'icon-btn', 'aria-label': 'رجوع', onclick: () => ctx.back(), style: { transform: 'scaleX(1)' } }, icon('back')),
     h('h1', {}, screen.title, screen.subtitle ? h('div', { class: 'sub', text: screen.subtitle }) : null),
+    // ضغطة واحدة: عرض الأسماء / الأكواد (يظهر فقط إن وُجد مفتاح أسماء)
+    hasNameKey() ? h('button', { class: `icon-btn name-toggle ${nameMode() === 'name' ? 'on' : ''}`, id: 'name-toggle', 'aria-label': nameMode() === 'name' ? 'عرض الأكواد' : 'عرض الأسماء', 'aria-pressed': nameMode() === 'name' ? 'true' : 'false', onclick: () => toggleNameMode() }, nameMode() === 'name' ? 'اسم' : 'كود') : null,
     // ضغطة واحدة: إخفاء كل الأرصدة / إظهار الكل
     h('button', { class: `icon-btn ${anyHidden() ? 'on' : ''}`, id: 'privacy-toggle', 'aria-label': privacyState().all === 'hide' ? 'إظهار كل الأرصدة' : 'إخفاء كل الأرصدة', 'aria-pressed': privacyState().all === 'hide' ? 'true' : 'false', onclick: () => toggleAllPrivacy() }, icon(privacyState().all === 'hide' ? 'eyeOff' : 'eye')),
     h('button', { class: `icon-btn ${isCustomizing() ? 'on' : ''}`, id: 'privacy-customize', 'aria-label': 'تخصيص الإخفاء', onclick: () => setCustomizing(!isCustomizing()) }, icon('tune')),
@@ -248,6 +251,7 @@ function startRouter() {
 export function startApp(store) {
   root = document.getElementById('app');
   ctx.store = store;
+  installNameFilter();
   ctx.refresh = () => {
     if (!document.querySelector('.lock')) render();
   };

@@ -4,6 +4,7 @@ import { ctx, F } from './ctx.js';
 import { parseAssetQty, parseMoney, parseQty, MONEY, QTY, ASSET } from '../core/money.js';
 import { addMonths, monthsRange } from '../core/util.js';
 import { MASK, isCustomizing, isHidden, groupHidden, maskDigits, privacyKey, toggleItemPrivacy } from './privacy.js';
+import { findable } from './names.js';
 
 // ---------- إشعار ----------
 let toastTimer = null;
@@ -236,7 +237,7 @@ export function pickFromList({ title, items, placeholder = 'بحث بالاسم�
         const box = h('div', {});
         const render = () => {
           const q = search.value.trim().toLowerCase();
-          const shown = items.filter((it) => !q || `${it.title} ${it.subtitle || ''}`.toLowerCase().includes(q)).slice(0, 200);
+          const shown = items.filter((it) => !q || findable(`${it.title} ${it.subtitle || ''}`).toLowerCase().includes(q)).slice(0, 200);
           clear(box);
           if (!shown.length) box.append(empty(emptyText));
           else

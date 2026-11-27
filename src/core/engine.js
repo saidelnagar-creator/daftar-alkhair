@@ -43,6 +43,7 @@ export function emptyState() {
       precision: [{ from: '2000-01', ...RULES.precisionDefault }],
       backupReminderDays: null,
       rollups: JSON.parse(JSON.stringify(DEFAULT_ROLLUPS)),
+      nameKey: null, // مفتاح الأسماء (core/names.js): عرض فقط
     },
     lists,
     subscribers: new Map(),

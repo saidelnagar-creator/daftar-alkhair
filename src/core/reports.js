@@ -5,6 +5,7 @@ import { assetPosition, cashPostings, computeLedger, fundAssets, fundCash, inven
 import { allArrears, monthStatus, subscriberIndex } from './subscriptions.js';
 import { allFamilyDues, familyIndex, familyMonthStatus } from './families.js';
 import { cmp, monthsRange, ymOf } from './util.js';
+import { searchable } from './names.js';
 
 const inRange = (date, from, to) => (!from || date >= from) && (!to || date <= to);
 
@@ -99,7 +100,7 @@ export function searchMovements(state, { text = '', kinds = null, fundId = null,
     }
     if (q) {
       const d = describeMovement(state, mv);
-      const hay = `${d.title} ${d.party} ${mv.note || ''} ${mv.reason || ''} ${mv.date} ${(d.amount / 10).toString()} ${voucherText(mv)}`.toLowerCase();
+      const hay = searchable(`${d.title} ${d.party} ${mv.note || ''} ${mv.reason || ''} ${mv.date} ${(d.amount / 10).toString()} ${voucherText(mv)}`, state.settings.nameKey).toLowerCase();
       if (!hay.includes(q)) continue;
     }
     out.push(mv);

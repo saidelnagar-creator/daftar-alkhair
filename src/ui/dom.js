@@ -1,11 +1,17 @@
 // أدوات DOM صغيرة بلا مكتبات.
+// مرشّح نص العرض (الأسماء بدل الأكواد — ui/names.js): يمر عليه كل نص يُرسم بـ h. العقدة الجاهزة (rawText) لا تمر عليه.
+let textFilter = (s) => s;
+export const setTextFilter = (fn) => (textFilter = fn || ((s) => s));
+export const displayText = (s) => (typeof s === 'string' ? textFilter(s) : s);
+export const rawText = (s) => document.createTextNode(String(s ?? ''));
+
 export function h(tag, props, ...children) {
   const el = document.createElement(tag);
   if (props) {
     for (const [k, v] of Object.entries(props)) {
       if (v === null || v === undefined || v === false) continue;
       if (k === 'class') el.className = v;
-      else if (k === 'text') el.textContent = v;
+      else if (k === 'text') el.textContent = displayText(v);
       else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
       else if (k === 'dataset') Object.assign(el.dataset, v);
       else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
@@ -27,7 +33,7 @@ export function h(tag, props, ...children) {
 export function append(el, children) {
   for (const c of children.flat(Infinity)) {
     if (c === null || c === undefined || c === false) continue;
-    el.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
+    el.appendChild(c instanceof Node ? c : document.createTextNode(displayText(String(c))));
   }
   return el;
 }

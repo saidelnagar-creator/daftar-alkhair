@@ -1,5 +1,6 @@
 // الأسر: القائمة + كشف الأسرة (شهور الاستحقاق: وصل / متبقي).
-import { h } from '../dom.js';
+import { h, rawText } from '../dom.js';
+import { findable, byShown } from '../names.js';
 import { ctx, F } from '../ctx.js';
 import { row, badge, list, empty, sectionTitle, chips, monthGrid, monthLegend, kv } from '../components.js';
 import { ui, movementList, yearChips, collator } from '../widgets.js';
@@ -32,7 +33,7 @@ export function familiesScreen() {
       return { f, p, dues, total: dues.reduce((a, m) => a + m.remaining, 0), ent: entitlementAt(S, f.id, now) };
     });
     rows = rows.filter((r) => {
-      if (q && !`${r.f.name} ${r.f.code || ''} ${r.f.note || ''}`.toLowerCase().includes(q)) return false;
+      if (q && !findable(`${r.f.name} ${r.f.code || ''} ${r.f.note || ''}`).toLowerCase().includes(q)) return false;
       if (st.filter === 'archived') return !!r.f.archived;
       if (r.f.archived) return false;
       if (st.filter === 'due') return r.total > 0;
@@ -40,7 +41,7 @@ export function familiesScreen() {
       if (st.filter.startsWith('cat:')) return (r.p?.categories || []).includes(st.filter.slice(4));
       return true;
     });
-    rows.sort((a, b) => collator.compare(a.f.name, b.f.name));
+    rows.sort((a, b) => byShown(collator)(a.f.name, b.f.name));
     box.replaceChildren(
       rows.length
         ? list(
@@ -127,7 +128,7 @@ export function familyScreen({ id }) {
       flagNames.length ? kv('حالات', flagNames.join('، ')) : null,
       catNames.length ? kv('الفئات', catNames.join('، ')) : null,
       p?.preference ? kv('رغبتهم', p.preference) : null,
-      f.code ? kv('الكود', f.code) : null,
+      f.code ? kv('الكود', rawText(f.code), '', { secret: false }) : null,
       f.phone ? kv('الهاتف', f.phone) : null,
       f.address ? kv('العنوان', f.address) : null,
       f.note ? kv('ملاحظة', f.note) : null,

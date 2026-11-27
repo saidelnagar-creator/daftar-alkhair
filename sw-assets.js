@@ -1,5 +1,5 @@
 // ملف مولَّد — لا تعدّله يدوياً. التوليد: npm run sw:assets
-self.__ASSETS_VERSION = 'f267c1096c2a';
+self.__ASSETS_VERSION = '5b89bd6eb481';
 self.__ASSETS = [
  "./",
  "./css/app.css",
@@ -29,6 +29,7 @@ self.__ASSETS = [
  "./src/core/migrations/004-need-inkind-waqf.js",
  "./src/core/migrations/index.js",
  "./src/core/money.js",
+ "./src/core/names.js",
  "./src/core/need-engine.js",
  "./src/core/need.js",
  "./src/core/reports.js",
@@ -50,6 +51,7 @@ self.__ASSETS = [
  "./src/ui/dom.js",
  "./src/ui/forms-entities.js",
  "./src/ui/forms-movements.js",
+ "./src/ui/names.js",
  "./src/ui/privacy.js",
  "./src/ui/report-data.js",
  "./src/ui/screens/families.js",

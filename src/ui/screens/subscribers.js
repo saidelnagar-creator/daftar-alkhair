@@ -1,5 +1,6 @@
 // المشتركون: القائمة + كشف المشترك (شهور: مسدد / متبقي / مقدم).
-import { h } from '../dom.js';
+import { h, rawText } from '../dom.js';
+import { findable, byShown } from '../names.js';
 import { ctx, F } from '../ctx.js';
 import { row, badge, list, empty, sectionTitle, chips, monthGrid, monthLegend, kv } from '../components.js';
 import { ui, movementList, yearChips, collator } from '../widgets.js';
@@ -22,7 +23,7 @@ export function subscribersScreen() {
       return { s, due, total: due.reduce((a, m) => a + m.remaining, 0), req: requiredAt(S, s.id, now) };
     });
     rows = rows.filter((r) => {
-      if (q && !`${r.s.name} ${r.s.code || ''} ${r.s.phone || ''}`.toLowerCase().includes(q)) return false;
+      if (q && !findable(`${r.s.name} ${r.s.code || ''} ${r.s.phone || ''}`).toLowerCase().includes(q)) return false;
       if (st.filter === 'archived') return !!r.s.archived;
       if (r.s.archived) return false;
       if (st.filter === 'late') return r.total > 0;
@@ -30,7 +31,7 @@ export function subscribersScreen() {
       if (st.filter === 'nosub') return r.req === 0;
       return true;
     });
-    rows.sort((a, b) => collator.compare(a.s.name, b.s.name));
+    rows.sort((a, b) => byShown(collator)(a.s.name, b.s.name));
     box.replaceChildren(
       rows.length
         ? list(
@@ -96,7 +97,7 @@ export function subscriberScreen({ id }) {
       kv('الاشتراك الحالي', req ? F.egp(req) : 'لا يوجد'),
       kv('إجمالي المتأخر حتى الآن', dueTotal ? `${F.egp(dueTotal)} (${F.num(allDue.length)} شهر)` : 'لا شيء', dueTotal ? 'neg' : 'pos'),
       kv('إجمالي ما دفعه', F.egp(idx?.total || 0)),
-      s.code ? kv('الكود', s.code) : null,
+      s.code ? kv('الكود', rawText(s.code), '', { secret: false }) : null,
       s.phone ? kv('الهاتف', s.phone) : null,
       s.note ? kv('ملاحظة', s.note) : null,
     ),

@@ -10,6 +10,7 @@ import { chips, table, empty, toast, saveFile, sectionTitle, stat, kv, field, se
 import { ui } from '../widgets.js';
 import { firstFiscalYear } from '../../core/engine.js';
 import { buildXlsx } from '../../core/xlsx.js';
+import { nm, nmSheets } from '../names.js';
 import { insights, buildBrief, movementsReport, BRIEF_AUDIENCES } from '../../core/briefs.js';
 import { MOVEMENT_KINDS } from '../../config/defaults.js';
 import { addMonths } from '../../core/util.js';
@@ -41,6 +42,7 @@ const cellOf = (v, type) => (type === 'pct' || type === 'num' ? fmt(v, type) : d
 
 async function share(text, okMsg = 'نُسخ النص') {
   try {
+    text = nm(text);
     if (navigator.share) await navigator.share({ text });
     else {
       await navigator.clipboard.writeText(text);
@@ -52,7 +54,7 @@ async function share(text, okMsg = 'نُسخ النص') {
 }
 async function saveXlsx(name, sheets) {
   try {
-    const res = await saveFile(name, buildXlsx(sheets), XLSX_MIME);
+    const res = await saveFile(name, buildXlsx(nmSheets(sheets)), XLSX_MIME);
     if (res !== 'cancelled') toast('تم تجهيز ملف Excel');
   } catch (e) {
     toast('تعذّر التصدير: ' + e.message, 'bad');

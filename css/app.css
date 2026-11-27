@@ -911,6 +911,13 @@ table.report tr.total td {
   color: var(--muted) !important;
   letter-spacing: 2px;
 }
+.name-toggle {
+  font-size: 14px;
+  font-weight: 700;
+  width: auto;
+  min-width: 44px;
+  padding: 0 8px;
+}
 .topbar .icon-btn.on {
   background: var(--primary-soft);
   color: var(--primary);
